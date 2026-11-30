@@ -67,7 +67,7 @@ controllers:
               secretKeyRef:
                 name: pod-gateway-wireguard
                 key: privatekey
-          SERVER_COUNTRIES: Switzerland
+          SERVER_COUNTRIES: Netherlands
           PORT_FORWARD_ONLY: "on"
           WIREGUARD_MTU: "1320"
           FIREWALL_INPUT_PORTS: "4789"
