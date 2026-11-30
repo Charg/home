@@ -64,6 +64,13 @@ second kill is the one that would trip over state left by the first. Both times 
 returned to a healthy tunnel, with no `file exists` errors, no duplicated policy rules, and
 qBittorrent never restarting. It reconfigures the existing link and rules idempotently.
 
+That safety is what the sidecar's **`livenessProbe`** depends on. It runs the same
+`healthcheck` exec as the startup probe and restarts gluetun after 10 minutes of
+continuous failure. That covers gluetun's own VPN restart hanging in `stopping`,
+which leaves the tunnel dead while the pod still reports Running. The window is
+deliberately longer than the internal reconnect loops, which recover within a
+few minutes without help.
+
 So there is deliberately **no cleanup wrapper** here. If a future gluetun bump reintroduces
 the wedge, this is the first thing to re-test; the fix is a small ConfigMap-backed script
 set as the sidecar's `command` that deletes rule priorities 98–101 and the tunnel link, then

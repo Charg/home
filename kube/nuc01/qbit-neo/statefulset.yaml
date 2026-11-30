@@ -220,6 +220,20 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 5
             failureThreshold: 36        # 3 minutes to first handshake
+          # The startupProbe stops once it passes, so nothing else watches the
+          # tunnel. gluetun restarts the VPN itself when its health check fails,
+          # but that internal restart can hang in "stopping" for good: the tunnel
+          # is dead, port forwarding is cleared, and the pod still shows Running.
+          # A liveness failure restarts only this sidecar, which v3.41.3 handles
+          # cleanly (see README). The 10-minute window is well above gluetun's
+          # own reconnect loops, which run for up to ~3 minutes and recover by
+          # themselves.
+          livenessProbe:
+            exec:
+              command: [/gluetun-entrypoint, healthcheck]
+            periodSeconds: 60
+            timeoutSeconds: 10
+            failureThreshold: 10
           volumeMounts:
             - { name: gluetun-run, mountPath: /gluetun }
             # gluetun creates this directory itself, without an owner-execute
