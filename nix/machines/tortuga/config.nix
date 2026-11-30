@@ -174,7 +174,12 @@
   # Keep more of the kernel log in the EFI pstore crash dump (default 10 KiB).
   # Two dumps per crash (oops + panic) at this size use about a third of the
   # 256 KiB EFI variable store.
-  boot.kernelParams = [ "pstore.kmsg_bytes=32768" ];
+  # pcie_port_pm=off keeps PCIe ports in D0 instead of D3, so the GPU's root
+  # port isn't in D3hot when the system suspends.
+  boot.kernelParams = [
+    "pstore.kmsg_bytes=32768"
+    "pcie_port_pm=off"
+  ];
 
   # Mutter reads monitors.xml from the system config dirs too, so the GDM
   # greeter comes up in the same mode as the user session.
