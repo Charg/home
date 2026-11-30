@@ -22,13 +22,10 @@
   #
   # Bootloader
   #
-  # NixOS has its own ESP; Windows keeps its original one. Pick Windows from the
-  # firmware boot menu.
-  #
   # Secure Boot via lanzaboote, which replaces the systemd-boot installer and
   # signs boot files with the sbctl keys. Keys are created with
   # `sbctl create-keys` and enrolled with `sbctl enroll-keys --microsoft`;
-  # the Microsoft keys must stay enrolled for Windows and the GPU option ROM.
+  # the Microsoft keys must stay enrolled for the GPU option ROM.
   boot.loader.systemd-boot.enable = lib.mkForce false;
   boot.lanzaboote = {
     enable = true;
@@ -49,20 +46,28 @@
   #
   # Disks
   #
-  # Partitioned by hand next to Windows, so referenced by GPT
-  # partition label rather than managed by disko.
+  # Partitioned by hand, so referenced by GPT partition label rather than
+  # managed by disko. The root btrfs spans two LUKS devices; both must unlock
+  # before it mounts.
   #
   # Unlocked by the TPM when PCR 7 (Secure Boot state + approving cert) matches
-  # enrollment; falls back to the passphrase otherwise. Enroll with
-  # `systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/nixos-root`
+  # enrollment; falls back to the passphrase otherwise (one passphrase entry
+  # unlocks both when they share it). Enroll each with
+  # `systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/<label>`
   # and re-enroll after BIOS updates, key changes or dbx updates.
   boot.initrd.systemd.enable = true;
-  boot.initrd.luks.devices.cryptroot = {
-    device = "/dev/disk/by-partlabel/nixos-root";
-    allowDiscards = true;
-    bypassWorkqueues = true;
-    crypttabExtraOpts = [ "tpm2-device=auto" ];
-  };
+  boot.initrd.luks.devices =
+    lib.mapAttrs
+      (_: label: {
+        device = "/dev/disk/by-partlabel/${label}";
+        allowDiscards = true;
+        bypassWorkqueues = true;
+        crypttabExtraOpts = [ "tpm2-device=auto" ];
+      })
+      {
+        cryptroot = "nixos-root";
+        cryptroot2 = "nixos-root2";
+      };
 
   fileSystems =
     lib.genAttrs [ "/" "/home" "/nix" ] (mount: {
@@ -83,32 +88,17 @@
           "dmask=0077"
         ];
       };
-    }
-    # Windows NTFS volumes, via the in-kernel ntfs3 driver. Mounted on first
-    # access so a missing/dirty volume never blocks boot. If Windows Fast
-    # Startup is ever re-enabled, ntfs3 will refuse these read-write.
-    //
-      lib.mapAttrs
-        (_: uuid: {
-          device = "/dev/disk/by-uuid/${uuid}";
-          fsType = "ntfs3";
-          options = [
-            "uid=1000"
-            "gid=100"
-            "umask=022"
-            "noatime"
-            "windows_names"
-            "nofail"
-            "noauto"
-            "x-systemd.automount"
-            "x-systemd.idle-timeout=10min"
-            "x-gvfs-show"
-          ];
-        })
-        {
-          "/mnt/windows" = "CE8EE5AA8EE58AF3"; # C: (nvme0n1p3)
-          "/mnt/extras" = "521A02351A02169F"; # "Extras" (nvme1n1p2)
-        };
+      # Game library. Unencrypted; nofail so a missing drive never blocks boot.
+      "/mnt/games" = {
+        device = "/dev/disk/by-partlabel/games";
+        fsType = "btrfs";
+        options = [
+          "compress=zstd"
+          "noatime"
+          "nofail"
+        ];
+      };
+    };
 
   services.btrfs.autoScrub.enable = true;
 
