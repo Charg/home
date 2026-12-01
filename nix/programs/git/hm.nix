@@ -1,3 +1,11 @@
+{ lib, pkgs, ... }:
+
+let
+  ghHelper = [
+    ""
+    "!${lib.getExe pkgs.gh} auth git-credential"
+  ];
+in
 {
   programs.git = {
     enable = true;
@@ -22,6 +30,11 @@
       color.ui = "auto";
       init.defaultBranch = "main";
       push.autoSetupRemote = true;
+
+      # gh as the HTTPS credential helper (what programs.gh.gitCredentialHelper
+      # does, without home-manager owning ~/.config/gh/config.yml).
+      credential."https://github.com".helper = ghHelper;
+      credential."https://gist.github.com".helper = ghHelper;
     };
 
     ignores = [
