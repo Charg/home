@@ -112,10 +112,26 @@ in
   #
   # Hardware
   #
-  # Disable autosuspend for Elgato Wave XLR to prevent USB drops (-110 errors)
+  # Disable autosuspend for Elgato Wave XLR to prevent USB drops (-110 errors).
+  # Let idle PCI devices (Wi-Fi, NVMe, iGPU, ...) runtime-suspend; the kernel
+  # leaves them all at "on" unless userspace opts in.
   services.udev.extraRules = ''
     ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="0fd9", ATTR{idProduct}=="007d", ATTR{power/control}="on"
+    ACTION=="add", SUBSYSTEM=="pci", ATTR{power/control}="auto"
   '';
+
+  # nixos-hardware disables PSR outright for hangs reported on older kernels
+  # (drm/amd#3647). Re-enable PSR1 so a static screen lets the display
+  # pipeline idle; keep PSR-SU (selective update) off as the remaining
+  # suspect. Revert by setting disablePsr back to true if the screen freezes.
+  hardware.amdgpu.dcDebugMask = {
+    disablePsr = false;
+    disablePsrSu = true;
+  };
+
+  # The NMI watchdog keeps a perf counter firing on every CPU; not useful on a
+  # laptop and it costs idle residency.
+  boot.kernel.sysctl."kernel.nmi_watchdog" = 0;
 
   # WirePlumber fix for Elgato Wave XLR: forces mic capture before playback starts,
   # preventing the buggy usb_set_interface resume path that causes -110 lockups.

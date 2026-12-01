@@ -58,6 +58,7 @@ in
       pkgs.darktable # image editing
       pkgs.feh # image viewer
       pkgs.kooha # screen recorder
+      pkgs.libreoffice-fresh # office suite (Calc, Writer, Impress)
       pkgs.satty
       pkgs.synology-drive-client
       pkgs.vlc

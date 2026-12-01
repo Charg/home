@@ -4,7 +4,10 @@
 { lib, ... }:
 
 {
-  imports = [ ../../programs/git/signing.nix ];
+  imports = [
+    ../../programs/git/signing.nix
+    ../../programs/gnome/power-schedule.nix
+  ];
 
   # GNOME can't persist display changes made in Settings while this file is
   # managed here.
