@@ -25,9 +25,10 @@ change it.
 
 Routed through the shared gateway (`setGateway: "true"`); see
 `kube/nuc01/media-config/README.md`. `DHT_CRAWLER_SCALING_FACTOR` sets crawl
-concurrency and so load on the gateway. Before raising it, check conntrack
-inside the gateway pod (its own netns, not visible in node metrics) and this
-pod's CPU throttling.
+concurrency and so load on the gateway. Too high and the gateway's tunnel
+health check starts failing, which takes egress down for every routed pod.
+Before raising it or the metainfo connection cap, watch the gateway's
+`restarting VPN` log rate, not just conntrack.
 
 ## Metrics
 

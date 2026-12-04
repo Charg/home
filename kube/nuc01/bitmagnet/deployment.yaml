@@ -7,7 +7,7 @@ metadata:
   labels:
     app.kubernetes.io/name: bitmagnet
 spec:
-  replicas: 0
+  replicas: 1
   # One crawler per index; never two overlapping during a rollout.
   strategy:
     type: Recreate
@@ -69,15 +69,14 @@ spec:
                   optional: true
             # Upstream default is 10. Shares the gateway; see README.md.
             - name: DHT_CRAWLER_SCALING_FACTOR
-              value: "15"
+              value: "5"
             # Upstream default is 6s. Most fetches fail, and a failure usually
             # holds its slot for the full timeout.
             - name: METAINFO_REQUESTER_REQUEST_TIMEOUT
               value: 4s
-            # Fork default is 100, which throttled crawling ~4x here. 600 matches
-            # the crawler's own limit (40 x scaling factor) and the VPN handles it.
+            # Fork default.
             - name: METAINFO_REQUESTER_MAX_CONCURRENT_CONNECTIONS
-              value: "600"
+              value: "100"
             # classifier.yml is read from $XDG_CONFIG_HOME/bitmagnet.
             - name: XDG_CONFIG_HOME
               value: /etc/xdg
