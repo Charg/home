@@ -78,6 +78,13 @@
       flake = false;
     };
 
+    # Agent ticket board for herdr. Tracks main while dogfooding; pin a
+    # release tag once they settle.
+    rotor = {
+      url = "github:Charg/rotor";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
   };
 
   outputs =

@@ -32,6 +32,7 @@ in
     ../../programs/opencode/hm.nix
     ../../programs/orca/hm.nix
     ../../programs/ripgrep/hm.nix
+    ../../programs/rotor/hm.nix
     ../../programs/ssh/hm.nix
     ../../programs/starship/hm.nix
     ../../programs/tmux/hm.nix

@@ -285,7 +285,28 @@
         "nixos-wsl": "nixos-wsl",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
+        "rotor": "rotor",
         "sops-nix": "sops-nix"
+      }
+    },
+    "rotor": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796417883,
+        "narHash": "sha256-LuiIgeZReXGvidPTkEAPiMMtGO1e+iQnnCfZ9ZTlUOY=",
+        "owner": "Charg",
+        "repo": "rotor",
+        "rev": "64449339377c38dbf5b421e4a1ef6943dfdf3516",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Charg",
+        "repo": "rotor",
+        "type": "github"
       }
     },
     "rust-overlay": {

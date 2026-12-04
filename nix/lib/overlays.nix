@@ -22,6 +22,9 @@ in
   # Base for the release pin below; drop with it.
   (unstableOverlay "claude-code")
 
+  # rotor, built against this nixpkgs, as `pkgs.rotor`.
+  inputs.rotor.overlays.default
+
   # Local packages, one per nix/packages/<name>.nix or <name>/package.nix, as
   # `pkgs.local.<name>`. The flake exports the same set as `packages`.
   (final: prev: {
