@@ -7,7 +7,7 @@ metadata:
   labels:
     app.kubernetes.io/name: bitmagnet
 spec:
-  replicas: 1
+  replicas: 0
   # One crawler per index; never two overlapping during a rollout.
   strategy:
     type: Recreate
