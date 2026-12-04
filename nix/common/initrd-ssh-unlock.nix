@@ -9,12 +9,11 @@ in
   boot.initrd.network.ssh = {
     enable = true;
     port = 2222;
-    # Any login runs the passphrase prompt and continues boot; no initrd shell.
     authorizedKeys = [
       ''command="${forcedCommand}" ${lib.trim (builtins.readFile ./keys/home.pub)}''
     ];
     hostKeys = [
-      "/etc/ssh/ssh_host_ed25519_key"
+      "/etc/secrets/initrd/ssh_host_mldsa44_ed25519_key"
     ];
   };
 }
