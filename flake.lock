@@ -296,11 +296,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796501306,
-        "narHash": "sha256-W4BoChieFxKj40Qul/BuK2rFzxXw83YulUEt9bgDcs0=",
+        "lastModified": 1796520916,
+        "narHash": "sha256-LaD78ffNI+Du7gJ1BZn5e7qWTo+MZtjTm+vs2olo3EM=",
         "owner": "Charg",
         "repo": "rotor",
-        "rev": "188d57ebd55fd63e5894df7988b21b13e9e31680",
+        "rev": "8141dd5be43ffcb1ad53a338a893acf99fd90318",
         "type": "github"
       },
       "original": {
