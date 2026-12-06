@@ -4,6 +4,10 @@ Tailnet subnet routers for the home LAN, registered with the headscale server
 in `nix/machines/oci01`. Two routers advertise the same routes; headscale
 picks one as primary and fails over to the other.
 
+Both are also exit nodes. Clients opt in per device (`tailscale set
+--exit-node=nuc-router-mpc00`); unlike the subnet route there is no automatic
+failover between them.
+
 Each router is its own single-replica StatefulSet pinned to one node, on the
 host network, with its own WireGuard UDP port. The edge router forwards each
 port to its node, and the node firewall opens it.

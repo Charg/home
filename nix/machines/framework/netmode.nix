@@ -1,6 +1,7 @@
 # DNS always goes to the LAN resolvers: directly at home, through the tailnet
 # subnet routes elsewhere. The uplink's own DNS is ignored unless `netmode dns
-# local` is used. See `netmode help`.
+# local` is used. The exit node is opt-in (`netmode exit on`) and is switched off
+# whenever the laptop is at home. See `netmode help`.
 {
   config,
   lib,
@@ -19,6 +20,11 @@ let
     mode = "0440";
   };
   tunnelRoute = "192.168.74.0/24";
+  # Tried in order by `netmode exit on`; the first online one wins
+  exitNodes = [
+    "nuc-router-mpc00"
+    "nuc-router-mpc01"
+  ];
   resolvers = [
     "192.168.74.52"
     "192.168.74.53"
@@ -46,6 +52,7 @@ let
       SSIDS="${config.sops.secrets.netmode-home-ssids.path}"
       GATEWAYS="${config.sops.secrets.netmode-home-gateways.path}"
       HOME_VIA=""
+      EXIT_NODES=(${lib.escapeShellArgs exitNodes})
 
       usage() {
         cat <<'EOF'
@@ -59,6 +66,11 @@ let
         guard on|off        Blackhole the tunnel route when the tunnel is down, so
                             DNS can't leak to the local network. Automatic: on away
                             from home, off at home; re-applied on network change
+        exit [status]       Show the exit node in use, and which ones are available
+        exit on [node]      Send all traffic through an exit node: the one named, or
+                            the first online of the home routers. Local-network
+                            access stays direct. Switched off on arriving home
+        exit off            Send internet traffic straight out the local network
         apply               Re-apply the automatic policy (run by NetworkManager)
       EOF
       }
@@ -115,6 +127,60 @@ let
           | tr '|' '\n' | sed -e 's/[[:space:]]//g' -e 's/\\//g' | grep -v -e '^$' -e '^fe80' || true
       }
 
+      ts_json() { tailscale status --json 2>/dev/null; }
+
+      # Short MagicDNS name of a peer, the form --exit-node accepts
+      peer_name='(.DNSName | split(".")[0])'
+
+      # "<name> <online>" of the exit node in use; empty when there is none
+      exit_current() {
+        ts_json | jq -r "
+          ([.Peer[]? | select(.ExitNode) | \"\($peer_name) \(.Online)\"] | first)
+          // (.ExitNodeStatus | if . then \"\(.ID) \(.Online)\" else empty end)"
+      }
+
+      exit_options() {
+        ts_json | jq -r "[.Peer[]? | select(.ExitNodeOption)
+          | \"\($peer_name)\" + (if .Online then \"\" else \" (offline)\" end)]
+          | if length > 0 then join(\", \") else \"none\" end"
+      }
+
+      exit_desc() {
+        local cur name online
+        cur=$(exit_current)
+        if [ -z "$cur" ]; then echo off; return; fi
+        read -r name online <<<"$cur"
+        if [ "$online" = true ]; then echo "on via $name"; else echo "on via $name (OFFLINE: no internet)"; fi
+      }
+
+      exit_on() {
+        local json node
+        json=$(ts_json) || { echo "tailscaled is not running (netmode tunnel up)" >&2; exit 1; }
+        for node in "$@"; do
+          if jq -e --arg n "$node" \
+            "any(.Peer[]?; $peer_name == \$n and .ExitNodeOption and .Online)" \
+            <<<"$json" >/dev/null; then
+            tailscale set --exit-node="$node" --exit-node-allow-lan-access
+            log "exit node on via $node"
+            if at_home; then echo "note: at home; the next network change switches it off" >&2; fi
+            return
+          fi
+        done
+        echo "none of these is an online exit node: $*" >&2
+        echo "available: $(exit_options)" >&2
+        exit 1
+      }
+
+      exit_off() {
+        tailscale set --exit-node=
+        log "exit node off"
+      }
+
+      exit_status() {
+        printf '%-10s %s\n' exit "$(exit_desc)"
+        printf '%-10s %s\n' available "$(exit_options)"
+      }
+
       guard_is_on() { [ -n "$(ip route show exact "$ROUTE" type blackhole)" ]; }
       guard_on() { ip route replace blackhole "$ROUTE" metric "$METRIC"; }
       guard_off() { ip route del blackhole "$ROUTE" metric "$METRIC" 2>/dev/null || true; }
@@ -166,8 +232,9 @@ let
       apply() {
         if at_home; then
           tailscale set --accept-routes=false 2>/dev/null || true
+          tailscale set --exit-node= 2>/dev/null || true
           guard_off
-          log "apply: home (routes off, guard off)"
+          log "apply: home (routes off, exit node off, guard off)"
         else
           tailscale set --accept-routes=true 2>/dev/null || true
           guard_on
@@ -177,7 +244,7 @@ let
       }
 
       status() {
-        local location tunnel router routes dns
+        local location tunnel router routes exit dns
         if at_home; then location="home (matched $HOME_VIA)"; else location=away; fi
         [ -r "$SSIDS" ] || location+=" [home list unreadable]"
         if systemctl is-active -q tailscaled; then
@@ -186,8 +253,9 @@ let
             | jq -r --arg r "$ROUTE" '[.Peer[]? | select((.PrimaryRoutes // []) | index($r)) | .Online] | if any then "online" else "offline" end' \
             || echo unknown)
           routes=$(tailscale debug prefs 2>/dev/null | jq -r 'if .RouteAll then "on" else "off" end' || echo unknown)
+          exit=$(exit_desc)
         else
-          tunnel=stopped router=- routes=-
+          tunnel=stopped router=- routes=- exit=-
         fi
         if [ -f "$STATE" ]; then
           dns="local ($(awk '{print $1}' "$STATE" | paste -sd, -))"
@@ -197,6 +265,7 @@ let
 
         printf '%-10s %s\n' location "$location"
         printf '%-10s %s (subnet router %s, accept-routes %s)\n' tunnel "$tunnel" "$router" "$routes"
+        printf '%-10s %s\n' exit "$exit"
         printf '%-10s %s\n' dns "$dns"
         printf '%-10s %s\n' guard "$(guard_is_on && echo on || echo off)"
         if timeout 4 resolvectl query --cache=no -t A example.com >/dev/null 2>&1; then
@@ -227,6 +296,14 @@ let
           case "''${2:-}" in
             on) as_root "$@"; guard_on; log "guard on" ;;
             off) as_root "$@"; guard_off; log "guard off" ;;
+            *) usage; exit 1 ;;
+          esac
+          ;;
+        exit)
+          case "''${2:-status}" in
+            status) exit_status ;;
+            on) if [ $# -ge 3 ]; then exit_on "$3"; else exit_on "''${EXIT_NODES[@]}"; fi ;;
+            off) exit_off ;;
             *) usage; exit 1 ;;
           esac
           ;;

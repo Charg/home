@@ -62,7 +62,10 @@ spec:
             # Netstack; no tun device or NET_ADMIN needed.
             - { name: TS_USERSPACE, value: "true" }
             - { name: TS_AUTH_ONCE, value: "true" }
-            - { name: TS_ROUTES, value: "192.168.74.0/24" }
+            # 0.0.0.0/0 + ::/0 advertise an exit node. TS_ROUTES (unlike
+            # TS_EXTRA_ARGS) is re-applied with `tailscale set` on every start,
+            # so this takes effect on routers that already logged in.
+            - { name: TS_ROUTES, value: "192.168.74.0/24,0.0.0.0/0,::/0" }
             # No --advertise-tags: headscale rejects requested tags on auth-key
             # registration; the tag comes from the key.
             - { name: TS_EXTRA_ARGS, value: "--login-server=https://headscale.packet.fail" }
