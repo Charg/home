@@ -64,6 +64,7 @@ let
   ++ lib.optionals (!host.isDarwin) [
     inputs.disko.nixosModules.disko
     inputs.sops-nix.nixosModules.sops
+    ../common/sops.nix
   ]
   ++ lib.optionals host.isWSL [
     inputs.nixos-wsl.nixosModules.wsl

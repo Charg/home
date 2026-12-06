@@ -6,7 +6,7 @@
 
 # The login password for this host's primary user comes from a per-host
 # SOPS file rather than a hash committed in the clear. The file is encrypted
-# to the personal age key and to this host's SSH host key (see .sops.yaml),
+# to the personal age key and to this host's age identity (see common/sops.nix),
 # so sops-nix can decrypt it at activation with no interaction.
 #
 # Create or rotate it with:

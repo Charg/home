@@ -25,13 +25,10 @@
 
   users.extraGroups.docker.members = [ host.user ];
 
-  # No sshd here, so sops-nix cannot derive an age identity from a host key.
-  # Bootstrap once with `sudo age-keygen -o /var/lib/sops-nix/key.txt`, add the
-  # printed public key as a recipient in .sops.yaml, create
-  # nix/machines/<host>/secrets/users.enc.yaml, then import
-  # ../common/sops-user-password.nix. Until then the existing shadow entry
-  # is kept (users.mutableUsers defaults to true).
-  sops.age.keyFile = "/var/lib/sops-nix/key.txt";
+  # To manage the password here, bootstrap the age identity per
+  # common/sops.nix, create nix/machines/<host>/secrets/users.enc.yaml, then
+  # import ../common/sops-user-password.nix. Until then the existing shadow
+  # entry is kept (users.mutableUsers defaults to true).
 
   nix = {
     package = pkgs.nixVersions.latest;

@@ -54,6 +54,11 @@ in
 
   home-manager.users.${host.user}.imports = [ ../../programs/git/signing.nix ];
 
+  # TODO: drop once this host has a PQ identity (common/sops.nix) and is a
+  # recipient of its secrets; until then it decrypts with its SSH host key.
+  sops.age.keyFile = lib.mkForce null;
+  sops.age.sshKeyPaths = lib.mkForce [ "/etc/ssh/ssh_host_ed25519_key" ];
+
   #
   # Bootloader
   #
