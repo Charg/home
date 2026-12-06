@@ -37,8 +37,7 @@ update-claude-code:
     done
 
     echo "Updated $overlays_file to claude-code $latest_version"
-    echo "Review the diff, then run 'nix flake check' before committing:"
-    echo "  git commit -m 'chore(nix): claude-code - $latest_version' -- $overlays_file"
+    git commit -m "chore(nix): claude-code - $latest_version" -- "$overlays_file"
 
 update-herdr:
     #!/usr/bin/env bash
@@ -92,11 +91,10 @@ update-herdr:
       else
         summary="$(IFS=,; echo "${versions[*]}" | sed 's/,/, /g')"
       fi
-      echo "Review the diff, then run 'nix flake check' before committing:"
-      echo "  git commit -m 'chore(nix): herdr - $summary' -- ${files[*]}"
+      git commit -m "chore(nix): herdr - $summary" -- "${files[@]}"
     fi
 
-# Bump the rotor flake input to the head of its main and list the commits it brings in
+# Bump the rotor flake input to the head of its main, list the commits it brings in, and commit
 update-rotor:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -117,8 +115,7 @@ update-rotor:
       --jq '.commits[] | "  \(.sha[0:7]) \(.commit.message | split("\n")[0])"' \
       || echo "  (could not list commits; see https://github.com/Charg/rotor/compare/$old...$new)"
 
-    echo "Review the diff, then switch each machine and commit:"
-    echo "  git commit -m 'chore(nix): rotor - ${new:0:7}' -- flake.lock"
+    git commit -m "chore(nix): rotor - ${new:0:7}" -- flake.lock
 
 # Report which NixOS/darwin/Home Manager configurations differ from a base ref (eval only)
 config-identity base="main":
