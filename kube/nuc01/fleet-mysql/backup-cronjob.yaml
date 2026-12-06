@@ -8,6 +8,8 @@ metadata:
   name: fleet-mysql-backup
   namespace: fleet
 spec:
+  # Suspended while Fleet is still being evaluated
+  suspend: true
   schedule: "30 2 * * *"
   timeZone: Etc/UTC
   concurrencyPolicy: Forbid
