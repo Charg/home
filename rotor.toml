@@ -36,6 +36,17 @@ verify = ["prek run --all-files"]
 
 # Checks each ticket of a submitted job against its acceptance criteria. Best a different agent or model.
 [grader]
+# Launched lean, like the worker.
+command = [
+  "claude",
+  "--strict-mcp-config",
+  "--disable-slash-commands",
+  "--exclude-dynamic-system-prompt-sections",
+  "--disallowedTools",
+  "Artifact,Workflow,ScheduleWakeup,ReportFindings,ShareOnboardingGuide,ListAgents,AskUserQuestion,Agent",
+  "--session-id",
+  "{session}",
+]
 # command = ["codex"]
 # Or claude, with its session recorded:
 #   command = ["claude", "--session-id", "{session}"]
