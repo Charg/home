@@ -11,6 +11,9 @@
     brews = [
       "awscli"
       "jfrog-cli"
+      "python@3.12"
+      "python@3.13"
+      "terraform-docs"
     ];
     caskArgs = {
       appdir = "~/Applications";
@@ -26,6 +29,7 @@
       "herdr-app"
       "intellij-idea"
       "podman-desktop"
+      "session-manager-plugin"
       "slack"
       "vagrant"
       "virtualbox"
