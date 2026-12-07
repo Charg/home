@@ -177,13 +177,29 @@
 
         # Secrets and credentials
         "Read(~/.ssh/**)"
+        "Grep(~/.ssh/**)"
+        "Glob(~/.ssh/**)"
         "Read(~/.aws/credentials)"
+        "Grep(~/.aws/credentials)"
+        "Glob(~/.aws/credentials)"
         "Read(~/.aws/sso/**)"
+        "Grep(~/.aws/sso/**)"
+        "Glob(~/.aws/sso/**)"
         "Read(~/.gnupg/**)"
+        "Grep(~/.gnupg/**)"
+        "Glob(~/.gnupg/**)"
         "Read(~/.kube/config)"
+        "Grep(~/.kube/config)"
+        "Glob(~/.kube/config)"
         "Read(~/.config/gh/hosts.yml)"
+        "Grep(~/.config/gh/hosts.yml)"
+        "Glob(~/.config/gh/hosts.yml)"
         "Read(~/.netrc)"
+        "Grep(~/.netrc)"
+        "Glob(~/.netrc)"
         "Read(~/.docker/config.json)"
+        "Grep(~/.docker/config.json)"
+        "Glob(~/.docker/config.json)"
         "Edit(~/.ssh/**)"
         "Edit(~/.aws/**)"
         "Edit(~/.gnupg/**)"
@@ -252,6 +268,9 @@
 
       env = {
         CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS = "1";
+        # Code Mode is experimental; sessions started with it can only be
+        # resumed with it on
+        CLAUDE_CODE_EXPERIMENTAL_CODE_MODE = "1";
         DISABLE_AUTOUPDATER = "1";
 
         # Treats a 1M context model as if it only had 300K tokens
