@@ -21,6 +21,7 @@ in
 
   # Base for the release pin below; drop with it.
   (unstableOverlay "claude-code")
+  (unstableOverlay "antigravity-cli")
 
   # rotor, built against this nixpkgs, as `pkgs.rotor`.
   inputs.rotor.overlays.default

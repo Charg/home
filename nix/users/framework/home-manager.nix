@@ -72,6 +72,7 @@ in
       pkgs.spotify
       pkgs.zoom-us
       pkgs.antigravity
+      pkgs.antigravity-cli
 
       # Kube
       pkgs.kubectl
@@ -126,6 +127,9 @@ in
 
     # Needs to be set before antidote installs the magic-enter plugin
     MAGIC_ENTER_GIT_COMMAND = "git status -u";
+
+    # nix pins the agy version, so its self-updater can only fail or drift
+    AGY_CLI_DISABLE_AUTO_UPDATE = "true";
   };
 
   xdg.mimeApps = {
