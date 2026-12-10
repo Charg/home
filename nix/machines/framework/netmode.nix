@@ -1,7 +1,9 @@
 # DNS always goes to the LAN resolvers: directly at home, through the tailnet
 # subnet routes elsewhere. The uplink's own DNS is ignored unless `netmode dns
 # local` is used. The exit node is opt-in (`netmode exit on`) and is switched off
-# whenever the laptop is at home. See `netmode help`.
+# whenever the laptop is at home. On a "direct" network (a router that already
+# tunnels everything itself, e.g. a WireGuard travel router) tailscaled is
+# stopped and the router's DNS is used instead. See `netmode help`.
 {
   config,
   lib,
@@ -12,7 +14,8 @@
 
 let
   # "Home" is a known Wi-Fi SSID or default-gateway MAC, one per line in
-  # secrets/netmode.enc.yaml (keys: ssids, gateways).
+  # secrets/netmode.enc.yaml (keys: ssids, gateways). "Direct" networks are
+  # listed by SSID under direct_ssids.
   homeSecret = key: {
     sopsFile = host.secretsFile "netmode";
     inherit key;
@@ -51,6 +54,9 @@ let
       STATE=/run/netmode/local
       SSIDS="${config.sops.secrets.netmode-home-ssids.path}"
       GATEWAYS="${config.sops.secrets.netmode-home-gateways.path}"
+      DIRECT_SSIDS="${config.sops.secrets.netmode-direct-ssids.path}"
+      # Present while tailscaled is stopped by `apply` on a direct network
+      AUTO_DOWN=/run/netmode/auto-down
       HOME_VIA=""
       EXIT_NODES=(${lib.escapeShellArgs exitNodes})
 
@@ -65,13 +71,18 @@ let
         tunnel up|down      Start/stop tailscaled (down lasts until up or reboot)
         guard on|off        Blackhole the tunnel route when the tunnel is down, so
                             DNS can't leak to the local network. Automatic: on away
-                            from home, off at home; re-applied on network change
+                            from home, off at home and on direct networks;
+                            re-applied on network change
         exit [status]       Show the exit node in use, and which ones are available
         exit on [node]      Send all traffic through an exit node: the one named, or
                             the first online of the home routers. Local-network
                             access stays direct. Switched off on arriving home
         exit off            Send internet traffic straight out the local network
         apply               Re-apply the automatic policy (run by NetworkManager)
+
+      On a direct network (its router already tunnels all traffic), apply stops
+      tailscaled, turns the guard off and uses the network's DNS; it starts
+      tailscaled again on the next network that is not direct.
       EOF
       }
 
@@ -112,6 +123,14 @@ let
         while read -r v; do
           if matches "$v" "$GATEWAYS"; then HOME_VIA=gateway; return 0; fi
         done < <(gateway_macs)
+        return 1
+      }
+
+      on_direct() {
+        local v
+        while read -r v; do
+          if matches "$v" "$DIRECT_SSIDS"; then return 0; fi
+        done < <(active_ssids)
         return 1
       }
 
@@ -201,7 +220,7 @@ let
           echo "$dev $(con_uuid "$dev")" >>"$STATE"
           log "dns local on $dev: ''${servers[*]}"
         done
-        [ -s "$STATE" ] || { rm -f "$STATE"; echo "no uplink with DNS servers found" >&2; exit 1; }
+        [ -s "$STATE" ] || { rm -f "$STATE"; echo "no uplink with DNS servers found" >&2; return 1; }
       }
 
       dns_secure() {
@@ -229,7 +248,29 @@ let
         if [ -n "$keep" ]; then printf '%s' "$keep" >"$STATE"; else rm -f "$STATE"; fi
       }
 
+      # tailscaled is started/stopped without waiting: apply also runs as a
+      # unit ordered after tailscaled, and starting it re-runs apply.
+      tunnel_resume() {
+        [ -f "$AUTO_DOWN" ] || return 0
+        rm -f "$AUTO_DOWN"
+        systemctl start --no-block tailscaled
+        log "apply: tunnel up (left direct network)"
+      }
+
       apply() {
+        if on_direct; then
+          if systemctl is-active -q tailscaled; then
+            mkdir -p "$(dirname "$AUTO_DOWN")"
+            : >"$AUTO_DOWN"
+            systemctl stop --no-block tailscaled
+          fi
+          guard_off
+          expire_local
+          dns_local || true
+          log "apply: direct (tunnel down, guard off, dns local)"
+          return
+        fi
+        tunnel_resume
         if at_home; then
           tailscale set --accept-routes=false 2>/dev/null || true
           tailscale set --exit-node= 2>/dev/null || true
@@ -245,7 +286,13 @@ let
 
       status() {
         local location tunnel router routes exit dns
-        if at_home; then location="home (matched $HOME_VIA)"; else location=away; fi
+        if at_home; then
+          location="home (matched $HOME_VIA)"
+        elif on_direct; then
+          location="direct (router tunnels; tailscaled stopped by apply)"
+        else
+          location=away
+        fi
         [ -r "$SSIDS" ] || location+=" [home list unreadable]"
         if systemctl is-active -q tailscaled; then
           tunnel=$(tailscale status --json 2>/dev/null | jq -r '.BackendState' || echo unknown)
@@ -280,15 +327,15 @@ let
         apply) as_root "$@"; apply ;;
         dns)
           case "''${2:-}" in
-            local) as_root "$@"; dns_local ;;
+            local) as_root "$@"; dns_local || exit 1 ;;
             secure) as_root "$@"; dns_secure ;;
             *) usage; exit 1 ;;
           esac
           ;;
         tunnel)
           case "''${2:-}" in
-            up) as_root "$@"; systemctl start tailscaled; log "tunnel up" ;;
-            down) as_root "$@"; systemctl stop tailscaled; log "tunnel down" ;;
+            up) as_root "$@"; rm -f "$AUTO_DOWN"; systemctl start tailscaled; log "tunnel up" ;;
+            down) as_root "$@"; rm -f "$AUTO_DOWN"; systemctl stop tailscaled; log "tunnel down" ;;
             *) usage; exit 1 ;;
           esac
           ;;
@@ -331,6 +378,7 @@ in
 
   sops.secrets.netmode-home-ssids = homeSecret "ssids";
   sops.secrets.netmode-home-gateways = homeSecret "gateways";
+  sops.secrets.netmode-direct-ssids = homeSecret "direct_ssids";
 
   networking.networkmanager.dispatcherScripts = [
     {
