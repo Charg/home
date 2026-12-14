@@ -65,7 +65,9 @@ spec:
             # 0.0.0.0/0 + ::/0 advertise an exit node. TS_ROUTES (unlike
             # TS_EXTRA_ARGS) is re-applied with `tailscale set` on every start,
             # so this takes effect on routers that already logged in.
-            - { name: TS_ROUTES, value: "192.168.74.0/24,0.0.0.0/0,::/0" }
+            # 192.168.73.9/32 is tortuga alone, for SSH; nothing else on Home
+            # is routed.
+            - { name: TS_ROUTES, value: "192.168.74.0/24,192.168.73.9/32,0.0.0.0/0,::/0" }
             # No --advertise-tags: headscale rejects requested tags on auth-key
             # registration; the tag comes from the key.
             - { name: TS_EXTRA_ARGS, value: "--login-server=https://headscale.packet.fail" }
