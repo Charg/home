@@ -85,4 +85,5 @@
   })
   pkgs.anki
   pkgs.nicotine-plus
+  pkgs.gimp
 ]
