@@ -17,6 +17,7 @@
   "autoApprovers": {
     "routes": {
       "192.168.74.0/24": ["tag:router"],
+      "192.168.73.9/32": ["tag:router"],
     },
     "exitNode": ["tag:router"],
   },
@@ -41,6 +42,14 @@
       "src": ["group:admin"],
       "dst": ["192.168.74.0/24"],
       "ip": ["*"],
+    },
+
+    // Admins SSH to tortuga's LAN address through the subnet routers, which
+    // reach it from their node IPs (UniFi: Lab -> Home allows only tcp/22)
+    {
+      "src": ["group:admin"],
+      "dst": ["192.168.73.9/32"],
+      "ip": ["tcp:22"],
     },
 
     // Admins send internet traffic through an exit node (opt-in per client)
