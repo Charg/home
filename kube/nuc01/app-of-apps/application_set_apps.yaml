@@ -95,7 +95,7 @@ spec:
           - name: redis-operator
             repoURL: https://ot-container-kit.github.io/helm-charts/
             chart: redis-operator
-            targetRevision: 0.27.0
+            targetRevision: 0.28.0
             namespace: ov
           - name: temporal
             repoURL: https://go.temporal.io/helm-charts
