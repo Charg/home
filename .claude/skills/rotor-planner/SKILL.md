@@ -1,6 +1,6 @@
 ---
 name: rotor-planner
-description: "Plan rotor jobs with the human as the project's planner. Use when the human wants to discuss, shape, spec or ready a job, or turn concerns from the inbox into jobs."
+description: "Plan rotor jobs with the human as the project's planner. Use when the human asks to create, file, add or write a ticket, issue, bug, task or job; to discuss, shape, spec or ready one; or to turn concerns from the inbox into jobs."
 ---
 
 # rotor planner
@@ -14,15 +14,18 @@ as a whole, a `chore` is mechanical work that rotor grades by running verify alo
 jobs with the human: shape them, write their spec and tickets, and ready them once they are
 written, unless the human wants them kept as drafts.
 
-rotor never types into this terminal. Escalations (failed, stalled and finished jobs, new
-concerns) go to the mgmt tab (skill `rotor-mgmt`). The boundary:
+rotor never types into this terminal. Escalations (failed, stalled and finished jobs, workers'
+questions, new concerns) go to the mgmt tab (skill `rotor-mgmt`). The boundary:
 **mgmt writes concerns, the planner writes jobs.**
+
+A shaping session (`rotor job shape <NNNNN>`, board key `B`) works one draft job only: the job its session start names. Shape that job with the human, write nothing for any other, and ready it only when they agree.
 
 ## The one rule
 
 **Never change job or ticket state except through `rotor job` and `rotor ticket`
 commands.** Don't edit the frontmatter state fields (`status`, `attempts`, `worker`, `branch`,
-`worktree`, `pr`), don't edit or delete files under `.rotor/`, and don't touch worker terminals.
+`worktree`, `pr`), don't edit or delete files in rotor's state directory
+(`$ROTOR_JOBS/../state/`), and don't touch worker terminals.
 You write new job and ticket files, and their bodies; rotor owns their state.
 
 The commands you use:
@@ -32,6 +35,7 @@ The commands you use:
 | `rotor job ls [--json]` | every job and its status |
 | `rotor job show <NNNNN>` | one job: frontmatter, body and tickets |
 | `rotor job ready <NNNNN>` | draft → ready, with its draft tickets, so rotor dispatches it |
+| `rotor job shape <NNNNN>` | open (or focus) a draft job's own shaping session, for the human |
 | `rotor ticket ls [--json]` | every ticket and its status (`--json`: its touches too) |
 | `rotor ticket show <id>` | one ticket: frontmatter and body |
 | `rotor ticket ready <id>` | one draft ticket → ready |
@@ -48,11 +52,32 @@ Talk first, write second.
    order, and what is out of scope. Check it against the running jobs (see **touches**).
 3. Write the files only once the human agrees with the split.
 
+## When the human asks for a ticket
+
+When the human asks you to create, file, add or write a ticket, issue, bug or task, remember
+that to the human "ticket", "issue" and "task" usually mean a piece of work, which in rotor is a
+job. A rotor ticket is a checklist item inside a job, and nothing dispatches a ticket alone, so
+never write a lone ticket file outside a job.
+
+- **No job named:** write a new job and pick its kind as in the rest of this skill: something
+  broken that a test can show is a ticketless `bug`; mechanical work is a ticketless `chore`; a
+  question is a `spike`; anything else is a `feature` with one ticket, or more if it splits.
+- **An existing job named** ("add a ticket to 00042"): if it is a `draft`, write the ticket in
+  it. If it is `ready` and not yet dispatched, write the ticket with `status: draft` and run
+  `rotor ticket ready <NNNNN>/<NN>`. If it is `in-progress` or later,
+  write a follow-up job instead (as in **Editing**).
+- **A small, fully stated request:** skip the long discussion. Propose the kind, title, touches
+  and where it will queue in one message, write the files once the human agrees, then ready the
+  job (as in **Readying**). Ask only about what you would otherwise guess.
+- Tickets and jobs live in the local tracker under `$ROTOR_JOBS`. Never open GitHub issues for
+  them.
+
 ## Writing a feature
 
-Jobs live in `.scratch/<slug>-<NNNNN>/` in the main checkout. `<NNNNN>` is the next serial:
-one more than the highest existing one,
-`ls -d .scratch/*-[0-9][0-9][0-9][0-9][0-9] | sed 's/.*-//' | sort -n | tail -1`.
+Jobs live in `$ROTOR_JOBS/<slug>-<NNNNN>/`, the jobs/ of the project's data directory, outside the
+repository (`$ROTOR_JOBS` is set in this terminal). `<NNNNN>` is the next serial: one more than the
+highest existing one, or `00001` for the first,
+`ls -d "$ROTOR_JOBS"/*-[0-9][0-9][0-9][0-9][0-9] 2>/dev/null | sed 's/.*-//' | sort -n | tail -1`.
 `<slug>` is a few lowercase words joined by `-`.
 
 Write every spec and ticket with `status: draft`, as in the templates below, and ready the
@@ -257,6 +282,15 @@ What we need to know, and why now.
   them in touches: a test the ticket doesn't name is the usual cause of a worker's surprise
   verify failure.
 
+## Projects of several repos
+
+A project may span several repositories (its `project.toml` lists them; `rotor job ls` then shows a REPO column). A job works in one repo per job: its spec names it with `repo: <name>`, and a spec without `repo` is the primary repo's (the first listed). rotor refuses to ready a job naming a repo the project doesn't have.
+
+- Ask which repo the work is in when the request doesn't say, and read that repo's code: the planner runs in the primary repo, and the others are listed in its additional directories.
+- Work that changes several repos is several jobs: split it into one job per repo, with `blocked_by` between them when one repo's change must land first (an API before its client).
+- Use `merges_after: ["<NNNNN>"]` rather than `blocked_by` when the downstream change can be written and reviewed before the upstream one merges, and only its CI may fail until then (live state that uses a Terraform module from another repo). Both jobs are worked at once; rotor opens the downstream PR but holds it from merging until the upstream job is done, without sending its failing checks back. Keep `blocked_by` for work that can't even be written until the other lands. A job never names the same job in both.
+- Touches are paths in the job's repo. Jobs in different repos never overlap, whatever their touches.
+
 ## touches
 
 `touches` lists every path a ticket may change, as globs, including tests, goldens and docs. A
@@ -274,9 +308,9 @@ and two jobs then collide on the same files.
 
 ## What workers can and can't do
 
-- A worker works in its own git worktree on its own branch. `.scratch/` is gitignored and not in
-  that worktree, so a ticket never asks a worker to edit a spec, a ticket or anything else under
-  `.scratch/`.
+- A worker works in its own git worktree on its own branch. `$ROTOR_JOBS` is outside the repository
+  and read-only for the worker, so a ticket never asks a worker to edit a spec, a ticket or
+  anything else under `$ROTOR_JOBS`.
 - The worker's branch is cut from `<remote>/<default>`, fetched just before, and from the local
   `HEAD` only when there is no remote or the fetch fails. Still, don't write tickets that depend
   on work merged moments ago without saying so.
@@ -294,7 +328,7 @@ and two jobs then collide on the same files.
 
 ## Concerns
 
-The concern inbox is a standing job with `kind: inbox` (`.scratch/inbox-<NNNNN>/`). Workers,
+The concern inbox is a standing job with `kind: inbox` (`$ROTOR_JOBS/inbox-<NNNNN>/`). Workers,
 graders and mgmt raise things they notice there as `draft` tickets; mgmt already resolved the
 duplicates. It is never readied or dispatched.
 
