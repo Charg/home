@@ -21,7 +21,6 @@
     };
     casks = [
       "amethyst"
-      "firefox"
       "ghostty"
       "google-chrome"
       # herdr-core on macOS is installed by the app as a signed bundle

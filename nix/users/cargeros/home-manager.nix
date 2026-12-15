@@ -46,9 +46,13 @@ in
   #
   programs.bat.enable = true;
 
-  # Firefox needs to be installed using homebrew
-  # But, you could manage firefox using this once it has been installed
+  # Installs nixpkgs Firefox to ~/Applications/Home Manager Apps and manages
+  # its config
   programs.firefox.enable = true;
+
+  # Copy (not symlink) HM apps so Spotlight/Finder/Launchpad index them.
+  targets.darwin.copyApps.enable = true;
+  targets.darwin.linkApps.enable = false;
 
   #
   # Home config
