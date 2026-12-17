@@ -54,6 +54,7 @@ in
       pkgs.chromium
 
       # Desktop Apps
+      pkgs.aseprite # pixel art editor
       pkgs.caffeine-ng
       pkgs.calibre
       pkgs.darktable # image editing
