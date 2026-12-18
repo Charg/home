@@ -17,7 +17,7 @@ spec:
         image:
           repository: ghcr.io/charg/containers/vaultwarden
           tag: 1.37.5
-          digest: sha256:d664cc4c28bff11e67ae3e7e9ade5c06886abf99e9d30a4460464fd5b7ca1463
+          digest: sha256:b818b12d9b8bc1aeae8625b7019f49f69e3e4778330a6834d73bb09080b7761c
         podSecurityContext:
           runAsNonRoot: true
           runAsUser: 65532
