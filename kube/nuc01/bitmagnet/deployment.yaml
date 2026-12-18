@@ -31,7 +31,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: bitmagnet
-          image: ghcr.io/charg/bitmagnet:alt_main@sha256:0fbade6a32c63fd17f36c9ceeb002b8264735e2a4843dcac7212d687e9c1953f
+          image: ghcr.io/charg/bitmagnet:alt_main@sha256:6b8efc745aa24f10eec722b802c010326ba1fafa57442607aa4c2a96734e5656
           args:
             - worker
             - run
