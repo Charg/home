@@ -25,12 +25,12 @@ spec:
           - name: traefik-internal
             repoURL: https://traefik.github.io/charts
             chart: traefik
-            targetRevision: 43.3.0
+            targetRevision: 43.3.1
             namespace: traefik-internal
           - name: traefik-public
             repoURL: https://traefik.github.io/charts
             chart: traefik
-            targetRevision: 43.3.0
+            targetRevision: 43.3.1
             namespace: traefik-public
             helm_skip_crds: true
           - name: crowdsec
