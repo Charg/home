@@ -14,3 +14,11 @@
   and `Glob(<path>)` denies. Code Mode (`CLAUDE_CODE_EXPERIMENTAL_CODE_MODE`)
   is on, and `Read`/`Bash` rules don't cover searches made from `REPL` code.
 - Do not add `REPL` to `permissions.deny`.
+
+## Verifying Nix changes
+
+- Evaluate instead of building: `nix eval .#nixosConfigurations.<host>.config.system.build.toplevel.drvPath`
+  for hosts, and `nix eval '.#homeConfigurations."<user>@<host>".activationPackage.drvPath'`
+  (or `.config.<option>` with `--apply`) for home-manager. `homeConfigurations`
+  keys are `user@host`.
+- Run `prek run --all-files` before committing.
