@@ -24,7 +24,9 @@
   pkgs.kube-prompt
   pkgs.lsof
   pkgs.mermaid-cli # Renders mermaid diagrams to PNG/SVG (mmdc)
-  pkgs.minikube
+  # Low priority: since 26.11 minikube ships its own bin/kubectl (a link to
+  # itself), which clashes with the real kubectl where both are installed.
+  (pkgs.lib.lowPrio pkgs.minikube)
   pkgs.nh # Yet another Nix CLI helper - https://github.com/nix-community/nh
   pkgs.nixd # Nix LSP
   pkgs.nixfmt
