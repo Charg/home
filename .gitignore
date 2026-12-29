@@ -30,3 +30,5 @@ nixos-wsl.tar.gz
 CLAUDE.local.md
 .playwright-mcp/
 .rotor/
+.claude/skills/rotor-mgmt/
+.claude/skills/rotor-planner/
