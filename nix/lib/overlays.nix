@@ -47,13 +47,13 @@ in
     claude-code = prev.claude-code.overrideAttrs (
       old:
       let
-        version = "2.1.332";
+        version = "2.1.358";
         baseUrl = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases";
         checksums = {
-          "darwin-arm64" = "5b8214f8f082f3187420b27b4063b9b4f4d9412cd66ea436d6d1966ad582700f";
-          "darwin-x64" = "3ceb285194091d45b150561ac5d58ab5a58cddcdc6d086f883039a652c037cfa";
-          "linux-arm64" = "50c305fcb8912851ce774429131d94ed6f84edbe3d8d0ed7a59dade5d893acc0";
-          "linux-x64" = "a2df1f41bb00250992926420d0063f89b127cb81abdd284dbefb80c50ff1d026";
+          "darwin-arm64" = "82c0947e258f28cc8531d6d37fb367f06f2731c9bc06368a54038250c34b8d89";
+          "darwin-x64" = "eecc86ad5372e942031159798bd6a37d2652a57fc750fabde95469ee72310870";
+          "linux-arm64" = "8e28298e689f84b8fbe66f09ecf9acade601a50383a2bf4631bb33dd1c21c401";
+          "linux-x64" = "b4867406bbf4053e627d466a46dde08b509962e4f0cd240deefc08ed440617d5";
         };
         platformKey = "${final.stdenv.hostPlatform.node.platform}-${final.stdenv.hostPlatform.node.arch}";
       in
