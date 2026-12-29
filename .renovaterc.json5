@@ -51,6 +51,14 @@
       matchUpdateTypes: ['major'],
       automerge: false,
     },
+    // A nixpkgs release-branch bump (nixos-YY.MM) is a full OS upgrade that oci01 auto-applies
+    // from main, so a human merges it. lockFileMaintenance still automerges in-branch bumps.
+    {
+      matchManagers: ['nix'],
+      matchDepNames: ['nixpkgs'],
+      matchUpdateTypes: ['major', 'minor'],
+      automerge: false,
+    },
     // Own artifacts: ship as soon as they are published. Digests and OCI charts carry no release
     // timestamp, so minimumReleaseAge would hold them forever. Branch pushes run no CI (validate
     // is pull_request only), so prCreation 'not-pending' would hold the PR for prNotPendingHours.
