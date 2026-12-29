@@ -51,20 +51,6 @@
       matchUpdateTypes: ['major'],
       automerge: false,
     },
-    // Hold Fleet's MySQL on the 8.4 LTS line, which Fleet tests against; patches still flow. Lift
-    // this deliberately once Fleet lists the next LTS as supported: the data dictionary upgrade
-    // can't be rolled back.
-    {
-      matchPackageNames: ['mysql'],
-      matchFileNames: ['kube/nuc01/fleet-mysql/**'],
-      allowedVersions: '/^8\\.4\\./',
-    },
-    // The chart's appVersion is the matching server release; bump them together.
-    {
-      matchFileNames: ['kube/nuc01/fleet-apps/fleet.yaml', 'kube/nuc01/fleet/values.yaml'],
-      groupName: 'fleet',
-      groupSlug: 'fleet',
-    },
     // Own artifacts: ship as soon as they are published. Digests and OCI charts carry no release
     // timestamp, so minimumReleaseAge would hold them forever. Branch pushes run no CI (validate
     // is pull_request only), so prCreation 'not-pending' would hold the PR for prNotPendingHours.
@@ -84,7 +70,6 @@
       customType: 'regex',
       managerFilePatterns: [
         '/^kube/[^/]+/app-of-apps/application_set_apps\\.yaml$/',
-        '/^kube/[^/]+/fleet-apps/fleet\\.yaml$/',
       ],
       matchStrings: [
         'repoURL:\\s*(?<registryUrl>https?://\\S+)\\s*\\n\\s*chart:\\s*(?<packageName>\\S+)\\s*\\n\\s*targetRevision:\\s*(?<currentValue>\\S+)',
@@ -150,18 +135,6 @@
       matchStrings: [
         'imageName:\\s*(?<depName>[^\\s:@]+):(?<currentValue>[^\\s@]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?',
       ],
-      datasourceTemplate: 'docker',
-    },
-    // Fleet chart's server image tag.
-    {
-      customType: 'regex',
-      managerFilePatterns: [
-        '/^kube/[^/]+/fleet/values\\.yaml$/',
-      ],
-      matchStrings: [
-        'imageTag:\\s*(?<currentValue>[^\\s@]+)@(?<currentDigest>sha256:[a-f0-9]+)',
-      ],
-      depNameTemplate: 'fleetdm/fleet',
       datasourceTemplate: 'docker',
     },
     {

@@ -1,5 +1,4 @@
-# Desktop Linux machines: GNOME, PipeWire, Docker and VirtualBox, telemetry
-# and fleet enrolment.
+# Desktop Linux machines: GNOME, PipeWire, Docker and VirtualBox and telemetry.
 { pkgs, ... }:
 {
   # Order follows the per-host configs this role replaced; module order sets
@@ -13,7 +12,6 @@
     ../common/system-packages.nix # also via base; listed for its position
     ../common/ca-blacklist.nix
     ../common/openssh-hardening.nix
-    ../common/fleetd.nix
     ../common/sops-user-password.nix
     ../common/rbw.nix
     ../common/tailscale.nix

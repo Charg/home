@@ -29,7 +29,6 @@ in
     ../common/synology-iscsi.nix
     ../common/longhorn.nix
     ../common/initrd-ssh-unlock.nix
-    ../common/fleetd.nix
     ../common/sops-user-password.nix
     ./server.nix
   ];

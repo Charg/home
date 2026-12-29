@@ -79,7 +79,6 @@ in
       pkgs.kubectl
       pkgs.kubernetes-helm
       pkgs.argocd
-      pkgs.local.fleetctl
 
       # Network Tools
       # pkgs.cloudflare-warp # FIX: Flooding journal logs with weird GUI error
