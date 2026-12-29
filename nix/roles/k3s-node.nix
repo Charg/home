@@ -47,6 +47,10 @@ in
   services.k3s = {
     enable = true;
     role = "server";
+    # Held at 1.35: a Kubernetes minor upgrade can't be rolled back with a
+    # NixOS generation, so the 1.36 move is its own job and must not ride
+    # along with a NixOS release bump.
+    package = pkgs.k3s_1_35;
     disable = [
       "traefik"
       "servicelb"

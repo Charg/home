@@ -62,7 +62,6 @@
     enable = true;
     alsa.enable = true;
     alsa.support32Bit = true;
-    jack.enable = true;
     pulse.enable = true;
   };
 
@@ -79,9 +78,7 @@
   services.openssh.enable = true;
   services.fwupd.enable = true;
 
-  services.journald.extraConfig = ''
-    SystemMaxUse=1G
-  '';
+  services.journald.settings.Journal.SystemMaxUse = "1G";
 
   nix = {
     settings = {

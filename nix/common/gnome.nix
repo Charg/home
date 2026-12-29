@@ -46,7 +46,6 @@ in
     gnome-logs
     gnome-maps
     gnome-music
-    gnome-photos
     gnome-system-monitor
     gnome-terminal
     gnome-tour

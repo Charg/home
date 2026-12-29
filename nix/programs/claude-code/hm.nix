@@ -12,9 +12,7 @@
 
     skills = ../../common/skills;
 
-    plugins = [
-      "${inputs.claude-plugins-official}/plugins/frontend-design"
-    ];
+    plugins.frontend-design = "${inputs.claude-plugins-official}/plugins/frontend-design";
 
     # nixpkgs' build is pinned and points at Nix-patched browsers, unlike the
     # marketplace plugin's `npx @playwright/mcp@latest`.

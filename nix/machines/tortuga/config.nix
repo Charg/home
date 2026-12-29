@@ -55,7 +55,6 @@
   # unlocks both when they share it). Enroll each with
   # `systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/<label>`
   # and re-enroll after BIOS updates, key changes or dbx updates.
-  boot.initrd.systemd.enable = true;
   boot.initrd.luks.devices =
     lib.mapAttrs
       (_: label: {

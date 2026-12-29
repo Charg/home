@@ -60,7 +60,7 @@
   pkgs.unstable.wtp # Git worktree CLI with automated setup, branch tracking, and navigation.
 ]
 # GNU userland on macOS (shadows BSD defaults)
-++ pkgs.lib.optionals pkgs.stdenv.isDarwin [
+++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
   pkgs.coreutils
   pkgs.diffutils
   pkgs.findutils
@@ -71,7 +71,7 @@
   pkgs.gnutar
 ]
 # Linux-only personal apps
-++ pkgs.lib.optionals pkgs.stdenv.isLinux [
+++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
   # DJ software. Qt's GTK3 platform theme (picked under GNOME) aborts unless
   # gtk3's GSettings schemas (org.gtk.Settings.FileChooser) are on XDG_DATA_DIRS.
   (pkgs.symlinkJoin {
