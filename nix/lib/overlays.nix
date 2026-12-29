@@ -70,16 +70,11 @@ in
         # mode can dlopen libasound. Every process Claude spawns (Bash tool, MCP
         # servers) inherits that, and its alsa-lib can need a newer glibc than
         # the rest of the system, breaking e.g. Playwright's Chromium. Drop the
-        # wrapper line and put alsa-lib on the binary's search path instead.
+        # wrapper line; voice mode goes without libasound.
         #
-        # It has to be DT_RPATH, not the DT_RUNPATH autoPatchelf writes: the
-        # libasound user is the embedded audio-capture.node addon, which links
-        # it directly, and glibc only consults the executable's DT_RPATH (never
-        # its DT_RUNPATH) when resolving a dlopened library's dependencies.
-        #
-        # Patch by hand with patchelf >= 0.18 and --no-sort instead of using
-        # autoPatchelf: growing .dynstr any other way relocates the Bun
-        # standalone sections and the binary segfaults on start.
+        # Only set the interpreter, by hand, instead of using autoPatchelf. Any
+        # rpath change (patchelf 0.18 or 0.19, --no-sort or not) relocates the
+        # Bun standalone sections and the binary segfaults on start.
         installPhase = final.lib.pipe old.installPhase [
           (builtins.replaceStrings
             [ "unzstd -q $src -o $out/bin/claude" ]
@@ -92,15 +87,11 @@ in
           (final.lib.concatStringsSep "\n")
         ];
         dontAutoPatchelf = true;
-        nativeBuildInputs =
-          old.nativeBuildInputs
-          ++ final.lib.optionals final.stdenv.hostPlatform.isLinux [ final.patchelfUnstable ];
         postFixup =
           (old.postFixup or "")
           + final.lib.optionalString final.stdenv.hostPlatform.isLinux ''
             patchelf --no-sort \
               --set-interpreter ${final.stdenv.cc.bintools.dynamicLinker} \
-              --force-rpath --set-rpath ${final.lib.makeLibraryPath [ final.alsa-lib ]} \
               $out/bin/.claude-wrapped
           '';
       }
