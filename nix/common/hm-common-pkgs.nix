@@ -18,7 +18,6 @@
   pkgs.git-crypt
   pkgs.glow # Render markdown on the CLI, with pizzazz! - https://github.com/charmbracelet/glow
   pkgs.grype # Vulnerability scanner for container images and filesystems
-  pkgs.gws # Google Workspace CLI
   pkgs.htop
   pkgs.jq
   pkgs.just # Handy way to save and run project-specific commands
