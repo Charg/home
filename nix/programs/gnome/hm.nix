@@ -125,7 +125,6 @@ in
         "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/flameshot/"
         "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/flameshot-copy/"
         "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/ghost/"
-        "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/vicinae/"
       ];
     };
 
@@ -146,12 +145,6 @@ in
       binding = "<Super>t";
       command = "ghostty";
       name = "Launch terminal";
-    };
-
-    "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/vicinae" = {
-      binding = "<Alt><Super>space";
-      command = "vicinae toggle";
-      name = "Launch Vicinae";
     };
 
     "org/gnome/shell/extensions/pop-shell" = {
@@ -208,7 +201,6 @@ in
         pkgs.gnomeExtensions.space-bar.extensionUuid
         pkgs.gnomeExtensions.tray-icons-reloaded.extensionUuid
         pkgs.gnomeExtensions.user-themes.extensionUuid
-        "vicinae@dagimg-dot"
       ];
       disabled-extensions = [ ];
     };
@@ -254,10 +246,6 @@ in
         },
         {
           "class": "zoom"
-        },
-        {
-          "class": "vicinae",
-          "title": ".*vicinae.*"
         },
         {
           "class": "VirtualBox",

@@ -1,7 +1,5 @@
 { pkgs, host, ... }:
-let
-  gnomeExtensionVicinae = pkgs.local.gnome-shell-extension-vicinae;
-in
+
 {
   # The Home Manager half: theming, extensions and dconf settings.
   home-manager.users.${host.user}.imports = [ ../programs/gnome/hm.nix ];
@@ -71,7 +69,6 @@ in
     gnomeExtensions.user-themes
     gnome-tweaks
     xclip
-    gnomeExtensionVicinae
   ];
 
 }

@@ -36,7 +36,6 @@ in
     ../../programs/ssh/hm.nix
     ../../programs/starship/hm.nix
     ../../programs/tmux/hm.nix
-    ../../programs/vicinae/hm.nix
     ../../programs/vscode/hm.nix
     ../../programs/zoxide/hm.nix
     ../../programs/zsh/hm.nix
