@@ -17,10 +17,10 @@
 # To refresh: curl -fsSL https://releases.herdr.dev/app/latest.json
 # and update `version`/`checksums` below to match.
 let
-  version = "0.1.18";
+  version = "0.1.21";
   checksums = {
-    "x86_64-linux" = "8a11edd79dd40b349f7286cf51910b62e21136daf8f03005a9fd2c4dc5830f83";
-    "aarch64-linux" = "3bf51505cb1e7d61e63ccdc2655e8819f4b452babead9922fe4bb6fe69e91350";
+    "x86_64-linux" = "bcd5055b2309268cdd9e7fa4b6ddfa3e3abc5c6ffb133dcbe61cea44a4a51d35";
+    "aarch64-linux" = "cf5f607729cbd2a67142ceeadfb0806cef07c7367e4e87dc3800e53efb8bbfa2";
   };
   inherit (stdenv.hostPlatform) system;
   target = "linux-${stdenv.hostPlatform.parsed.cpu.name}";
