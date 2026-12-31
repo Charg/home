@@ -271,6 +271,18 @@
         "type": "github"
       }
     },
+    "private": {
+      "flake": false,
+      "locked": {
+        "path": "./nix/private",
+        "type": "path"
+      },
+      "original": {
+        "path": "./nix/private",
+        "type": "path"
+      },
+      "parent": []
+    },
     "root": {
       "inputs": {
         "claude-plugins-official": "claude-plugins-official",
@@ -285,6 +297,7 @@
         "nixos-wsl": "nixos-wsl",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
+        "private": "private",
         "rotor": "rotor",
         "sops-nix": "sops-nix"
       }

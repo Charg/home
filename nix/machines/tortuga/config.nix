@@ -14,10 +14,15 @@
     ./moonshine.nix
     ./k3s.nix
     ./netconsole.nix
+    ../../common/game-sandbox.nix
     inputs.lanzaboote.nixosModules.lanzaboote
   ];
 
   home-manager.users.${host.user}.imports = [ ./hm.nix ];
+
+  warnings =
+    lib.optional (!builtins.pathExists "${inputs.private}/${host.name}")
+      "${host.name}: evaluated without its private modules; don't switch to this build (see the private input in flake.nix)";
 
   #
   # Bootloader

@@ -173,14 +173,15 @@
       #
       # nh reads the flake path from $NH_FLAKE. The local hostname does not
       # match the flake attribute, so -H/-c must always be passed explicitly.
+      # $NIXOS_EXTRA_ARGS, if a host sets it, is split into further arguments.
       #
       nixg = "nh clean all --keep 5 --keep-since 7d";
       nixrs =
         if host.isDarwin then
           "NIX_SSL_CERT_FILE=/etc/nix/macos-keychain.crt SSL_CERT_FILE=/etc/nix/macos-keychain.crt nh darwin switch -H ${host.name} && rm -f ~/.zcompdump*; compinit && zcompile ~/.zcompdump;"
         else
-          "nh os switch -H ${host.name} --cores 6 --max-jobs 6";
-      nixrt = "nh os test -H ${host.name}";
+          "nh os switch -H ${host.name} --cores 6 --max-jobs 6 \${=NIXOS_EXTRA_ARGS}";
+      nixrt = "nh os test -H ${host.name} \${=NIXOS_EXTRA_ARGS}";
       nixhm = "nh home switch -c ${host.user}@${host.name}";
       nixfc = "nix flake check ~/code/home";
 
@@ -189,14 +190,14 @@
         if host.isDarwin then
           "nh darwin build -H ${host.name} --diff always"
         else
-          "nh os build -H ${host.name} --diff always";
+          "nh os build -H ${host.name} --diff always \${=NIXOS_EXTRA_ARGS}";
 
       # Update every flake input and show what it actually changes
       nixup =
         if host.isDarwin then
           "nh darwin build -H ${host.name} --update --diff always"
         else
-          "nh os build -H ${host.name} --update --diff always";
+          "nh os build -H ${host.name} --update --diff always \${=NIXOS_EXTRA_ARGS}";
     };
 
     shellGlobalAliases = {
