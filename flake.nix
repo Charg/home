@@ -85,6 +85,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Extra modules for a host, from <input>/<host name>. Empty here; replaced
+    # at deploy time with `--override-input private path:<dir>`.
+    private = {
+      url = "path:./nix/private";
+      flake = false;
+    };
   };
 
   outputs =

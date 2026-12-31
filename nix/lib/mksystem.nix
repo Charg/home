@@ -26,6 +26,8 @@ let
   hasHome = home != null;
   userAccount = ../users/${home}/nixos.nix;
   userHMConfig = ../users/${home}/home-manager.nix;
+  # Extra modules from the `private` input, which is empty unless overridden.
+  privateConfig = "${inputs.private}/${host.name}";
 
   # System function to call in the end. Either darwinSystem or nixosSystem, depending on the platform.
   systemBuilder = if host.isDarwin then inputs.darwin.lib.darwinSystem else nixpkgs.lib.nixosSystem;
@@ -61,6 +63,7 @@ let
   ]
   ++ [ ../roles/${role}.nix ]
   ++ lib.optional (hasHome && builtins.pathExists userAccount) userAccount
+  ++ lib.optional (builtins.pathExists privateConfig) privateConfig
   ++ lib.optionals (!host.isDarwin) [
     inputs.disko.nixosModules.disko
     inputs.sops-nix.nixosModules.sops
